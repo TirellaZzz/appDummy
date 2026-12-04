@@ -59,15 +59,15 @@ fun AppNavigation() {
 
         NavHost(
             navController = navController,
-            startDestination = Bienvenida,
+            startDestination = Inicio,
             modifier = Modifier.padding(innerPadding)
         ) {
 
-            composable<Bienvenida> {
+            composable<Inicio> {
                 PantallaBienvenida(
                     onEntrar = {
                         navController.navigate(Listado) {
-                            popUpTo<Bienvenida> {
+                            popUpTo<Inicio> {
                                 inclusive = true
                             }
                         }

@@ -1,0 +1,24 @@
+﻿56d7905 | 2026-11-08 | TirellaZzz | docs: a├▒adir README de AppDummy v2
+67c559c | 2026-11-08 | TirellaZzz | implementar navegacion a gestion de permisos
+9f677e0 | 2026-11-08 | TirellaZzz | implementar estado vac├¡o
+3573f42 | 2026-11-08 | TirellaZzz | conectar tarjetas con detalle de libros
+438d5bb | 2026-11-08 | TirellaZzz | implementar pantallas principales y detalle
+13446ac | 2026-11-08 | TirellaZzz | corregir actualizacion de favoritos y libros leidos
+32c6e86 | 2026-11-08 | TirellaZzz | implementar navegacion inicial y pantalla de favoritos
+f6245df | 2026-11-08 | TirellaZzz | implementar eventos Snackbar y pruebas del ViewModel
+ff89772 | 2026-11-08 | TirellaZzz | conectar listado con ViewModel
+f011ba7 | 2026-11-06 | TirellaZzz | crear modelo Libro y repositorio
+3ca7cf0 | 2026-11-06 | TirellaZzz | build: a├▒adir dependencias para MVVM y Navigation Compose
+e90d9c8 | 2026-11-06 | TirellaZzz | Merge origin/main
+7359e5c | 2026-11-06 | TirellaZzz | Correcciones implementadas
+4dfbcc6 | 2026-10-10 | TirellaZzz | Limpieza de archivos
+75d9bf3 | 2026-10-10 | TirellaZzz | Actualizado README.md
+416a443 | 2026-10-10 | TirellaZzz | Preparados archivos finales
+096f277 | 2026-10-09 | TirellaZzz | Realizado el README.md y cambiado el emoji de libros leidos y sin leer
+1c18fb5 | 2026-10-09 | TirellaZzz | Implementada la opci├│n de compartir libro y un Preview de ItemLibro
+ffddf4c | 2026-10-09 | TirellaZzz | Adaptada pantalla de bienvenida a orientaci├│n horizontal
+02bcef5 | 2026-10-09 | TirellaZzz | Implementados los requisitos del R1 al R4
+da91a84 | 2026-10-09 | TirellaZzz | Implementada la gesti├│n de permisos
+c342692 | 2026-10-09 | TirellaZzz | Implementada la pantalla de listado
+d99f70f | 2026-10-06 | TirellaZzz | Implementada pantalla de bienvenida
+359ce57 | 2026-10-06 | TirellaZzz | Proyecto inicial

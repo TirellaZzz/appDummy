@@ -3,7 +3,7 @@ package com.example.appdummy.navegacion
 import kotlinx.serialization.Serializable
 
 @Serializable
-data object Bienvenida
+data object Inicio
 
 @Serializable
 data object Listado
