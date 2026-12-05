@@ -14,6 +14,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import com.example.appdummy.AppDummyApplication
 
 class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
     private val _uiState = MutableStateFlow<LibrosUiState>(
@@ -52,8 +53,12 @@ class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
+                val application = checkNotNull(
+                    this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY]
+                ) as AppDummyApplication
+
                 LibrosViewModel(
-                    repository = LibrosRepository()
+                    repository = application.container.librosRepository
                 )
             }
         }
@@ -83,8 +88,9 @@ class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
     private fun cargarLibros() {
         viewModelScope.launch {
             try {
-                val libros = repository.getLibros()
-                _uiState.value = LibrosUiState.Exito(libros)
+                repository.observarLibros().collect { libros ->
+                    _uiState.value = LibrosUiState.Exito(libros)
+                }
             } catch (e: Exception) {
                 _uiState.value = LibrosUiState.Error(
                     e.message ?: "Error al cargar los libros"
@@ -96,7 +102,7 @@ class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
     private fun cargarAutores() {
         viewModelScope.launch {
             try {
-                _autores.value = repository.getAutores()
+                _autores.value = repository.obtenerAutores() ?: emptyList()
             } catch (e: Exception) {
                 _autores.value = emptyList()
             }
