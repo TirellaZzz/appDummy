@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
+import com.example.appdummy.data.repository.ResultadoSincronizacion
 
 
 class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
@@ -59,6 +60,10 @@ class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
                 initialValue = emptyList()
             )
 
+    private val _sincronizando = MutableStateFlow(false)
+
+    val sincronizando: StateFlow<Boolean> = _sincronizando.asStateFlow()
+
     private val _autores = MutableStateFlow<List<String>>(
         emptyList()
     )
@@ -83,7 +88,7 @@ class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
     val busqueda: StateFlow<String> = _busqueda.asStateFlow()
 
     init {
-        cargarAutores()
+        cargarLibrosIniciales()
     }
 
     companion object {
@@ -127,6 +132,7 @@ class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
                 val libros = repository.getLibros()
                 repository.insertarIgnorando(libros)
                 cargarAutores()
+                sincronizar()
             } catch (e: Exception) {
                 _eventos.tryEmit(
                     LibrosEvento.MostrarSnackbar(
@@ -145,6 +151,46 @@ class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
                 _autores.value = emptyList()
             }
         }
+    }
+
+    fun sincronizar(forzar: Boolean = false) {
+        if (_sincronizando.value) return
+
+        viewModelScope.launch {
+            _sincronizando.value = true
+
+            try {
+                val resultado = repository.sincronizarBiblioteca(forzar)
+
+                if (forzar || resultado.comprobados > 0 || resultado.haFallado) {
+                    _eventos.emit(
+                        LibrosEvento.MostrarSnackbar(mensajeDe(resultado))
+                    )
+                }
+            } catch (e: Exception) {
+                _eventos.emit(
+                    LibrosEvento.MostrarSnackbar(
+                        e.message ?: "Error al sincronizar la biblioteca"
+                    )
+                )
+            } finally {
+                _sincronizando.value = false
+            }
+        }
+    }
+
+    private fun mensajeDe(resultado: ResultadoSincronizacion): String = when {
+        resultado.haFallado ->
+            resultado.error ?: "No se ha podido sincronizar."
+
+        resultado.comprobados == 0 ->
+            "La biblioteca ya está actualizada."
+
+        resultado.actualizados == 0 ->
+            "Comprobados ${resultado.comprobados} libros, sin cambios."
+
+        else ->
+            "Actualizados ${resultado.actualizados} de ${resultado.comprobados} libros."
     }
 
     fun seleccionarAutor(autor: String) {

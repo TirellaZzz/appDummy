@@ -28,9 +28,8 @@ fun CaratulaLibro(
         placeholder = painterResource(R.drawable.nocover),
         error = painterResource(R.drawable.nocover),
         contentDescription = "Portada de $titulo",
-        contentScale = ContentScale.Crop,
+        contentScale = ContentScale.Fit,
         modifier = modifier
-            .aspectRatio(2f / 3f)
             .clip(RoundedCornerShape(8.dp))
     )
 }

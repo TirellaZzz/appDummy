@@ -35,16 +35,19 @@ class LocalDataSource(private val dao: LibrosDao) {
     suspend fun marcarComprobado(id: String, instante: Long) =
         dao.marcarComprobado(id, instante)
 
-    suspend fun refrescarDesdeRed(id: String, datos: Libro, instante: Long) =
+    suspend fun refrescarDesdeRed(id: String, datos: Libro, instante: Long) {
+        val libroOriginal = dao.obtenerPorId(id)
+
         dao.actualizarDesdeRed(
             id = id,
-            titulo = datos.titulo,
+            titulo = libroOriginal?.titulo ?: datos.titulo,
             autor = datos.autor,
             year = datos.year,
             isbn = datos.isbn,
             cover = datos.cover,
             actualizadoEn = instante
         )
+    }
 
     suspend fun toggleFavorito(id: String) =
         dao.toggleFavorito(id)
