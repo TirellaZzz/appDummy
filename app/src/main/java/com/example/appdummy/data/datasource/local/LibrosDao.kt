@@ -32,6 +32,25 @@ interface LibrosDao {
     @Query("SELECT DISTINCT autor FROM libros ORDER BY autor ASC")
     suspend fun obtenerAutores(): List<String>?
 
+    @Query("""
+        SELECT * FROM libros
+        WHERE isbn != '' AND actualizado_en < :anteriorA
+        ORDER BY actualizado_en ASC
+        LIMIT :maximo
+    """)
+    suspend fun obtenerCaducados(
+        anteriorA: Long,
+        maximo: Int
+    ): List<Libro>
+
+    @Query("""
+        SELECT MAX(actualizado_en) FROM libros
+    """)
+    fun observarUltimaSincronizacion(): Flow<Long?>
+
+    @Query("UPDATE libros SET actualizado_en = :instante WHERE id = :id")
+    suspend fun marcarComprobado(id: String, instante: Long)
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertarIgnorando(libros: List<Libro>): List<Long>
 
@@ -53,7 +72,8 @@ interface LibrosDao {
             autor = :autor,
             year = :year,
             isbn = :isbn,
-            cover = :cover
+            cover = :cover,
+            actualizado_en = :actualizadoEn
         WHERE id = :id
     """)
     suspend fun actualizarDesdeRed(
@@ -62,7 +82,8 @@ interface LibrosDao {
         autor: String,
         year: Int?,
         isbn: String,
-        cover: String
+        cover: String,
+        actualizadoEn: Long
     )
 
     @Query("UPDATE libros SET esFavorito = NOT esFavorito WHERE id = :id")
@@ -72,7 +93,10 @@ interface LibrosDao {
     suspend fun toggleLeido(id: String)
 
     @Transaction
-    suspend fun upsertConservandoFavorito(libros: List<Libro>) {
+    suspend fun upsertConservandoFavorito(
+        libros: List<Libro>,
+        instante: Long
+    ) {
         val resultados = insertarIgnorando(libros)
 
         libros.forEachIndexed { index, libro ->
@@ -83,7 +107,8 @@ interface LibrosDao {
                     autor = libro.autor,
                     year = libro.year,
                     isbn = libro.isbn,
-                    cover = libro.cover
+                    cover = libro.cover,
+                    actualizadoEn = instante
                 )
             }
         }

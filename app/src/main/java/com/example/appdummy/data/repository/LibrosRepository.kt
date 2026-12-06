@@ -6,11 +6,25 @@ import kotlinx.coroutines.flow.Flow
 import com.example.appdummy.data.datasource.remote.RemoteDataSource
 import retrofit2.HttpException
 import java.io.IOException
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.milliseconds
 
 class LibrosRepository(
     private val localDataSource: LocalDataSource,
     private val remoteDataSource: RemoteDataSource
 ) {
+
+    companion object {
+        // Un libro caduca después de 7 días.
+        private val PERIODO_VALIDEZ = 7.days
+
+        // Máximo de libros por sincronización.
+        private const val MAXIMO_POR_SINCRONIZACION = 20
+
+        // Pausa entre peticiones para respetar el límite de Open Library.
+        private val PAUSA_ENTRE_PETICIONES = 1_100.milliseconds
+    }
 
     private val librosIniciales = listOf(
         Libro(
@@ -73,6 +87,12 @@ class LibrosRepository(
     fun observarPorId(id: String): Flow<Libro?> =
         localDataSource.observarPorId(id)
 
+    fun observarPorTitulo(texto: String): Flow<List<Libro>> =
+        localDataSource.observarPorTitulo(texto)
+
+    fun observarUltimaSincronizacion(): Flow<Long?> =
+        localDataSource.observarUltimaSincronizacion()
+
     suspend fun toggleFavorito(id: String) =
         localDataSource.toggleFavorito(id)
 
@@ -116,6 +136,70 @@ class LibrosRepository(
         ejecutarPeticion {
             remoteDataSource.buscarPorIsbn(isbn)
         }
+
+
+    suspend fun sincronizarBiblioteca(
+        forzar: Boolean = false
+    ): ResultadoSincronizacion {
+
+        val ahora = System.currentTimeMillis()
+
+        val limite = if (forzar) {
+            ahora
+        } else {
+            ahora - PERIODO_VALIDEZ.inWholeMilliseconds
+        }
+
+        val pendientes = localDataSource.obtenerCaducados(
+            limite,
+            MAXIMO_POR_SINCRONIZACION
+        )
+
+        if (pendientes.isEmpty()) {
+            return ResultadoSincronizacion()
+        }
+
+        var actualizados = 0
+        var sinCambios = 0
+
+        for ((indice, libro) in pendientes.withIndex()) {
+
+            if (indice > 0) {
+                delay(PAUSA_ENTRE_PETICIONES)
+            }
+
+            val remoto = ejecutarPeticion {
+                remoteDataSource.buscarPorIsbn(libro.isbn)
+            }.getOrElse { error ->
+                return ResultadoSincronizacion(
+                    actualizados,
+                    sinCambios,
+                    error.message
+                )
+            }
+
+            val instante = System.currentTimeMillis()
+
+            if (remoto == null) {
+                localDataSource.marcarComprobado(
+                    libro.id,
+                    instante
+                )
+                sinCambios++
+            } else {
+                localDataSource.refrescarDesdeRed(
+                    id = libro.id,
+                    datos = remoto.copy(
+                        isbn = remoto.isbn.ifBlank { libro.isbn }
+                    ),
+                    instante = instante
+                )
+                actualizados++
+            }
+        }
+
+        return ResultadoSincronizacion(actualizados, sinCambios)
+    }
 
     suspend fun guardarLibro(libro: Libro) =
         localDataSource.guardar(libro)

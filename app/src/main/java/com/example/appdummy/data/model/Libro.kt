@@ -1,5 +1,6 @@
 package com.example.appdummy.data.model
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -13,5 +14,8 @@ data class Libro(
     val isbn: String = "",
     val cover: String = "",
     val esFavorito: Boolean = false,
-    val leido: Boolean = false
+    val leido: Boolean = false,
+
+    @ColumnInfo(name = "actualizado_en")
+    val actualizadoEn: Long = 0L
 )

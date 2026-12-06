@@ -18,8 +18,33 @@ class LocalDataSource(private val dao: LibrosDao) {
         dao.observarPorId(id)
 
     // Operaciones de escritura
-    suspend fun upsertConservandoFavorito(libros: List<Libro>) =
-        dao.upsertConservandoFavorito(libros)
+    suspend fun upsertConservandoFavorito(
+        libros: List<Libro>,
+        instante: Long
+    ) = dao.upsertConservandoFavorito(libros, instante)
+
+    suspend fun obtenerCaducados(
+        anteriorA: Long,
+        maximo: Int
+    ): List<Libro> =
+        dao.obtenerCaducados(anteriorA, maximo)
+
+    fun observarUltimaSincronizacion(): Flow<Long?> =
+        dao.observarUltimaSincronizacion()
+
+    suspend fun marcarComprobado(id: String, instante: Long) =
+        dao.marcarComprobado(id, instante)
+
+    suspend fun refrescarDesdeRed(id: String, datos: Libro, instante: Long) =
+        dao.actualizarDesdeRed(
+            id = id,
+            titulo = datos.titulo,
+            autor = datos.autor,
+            year = datos.year,
+            isbn = datos.isbn,
+            cover = datos.cover,
+            actualizadoEn = instante
+        )
 
     suspend fun toggleFavorito(id: String) =
         dao.toggleFavorito(id)
