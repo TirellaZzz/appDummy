@@ -4,9 +4,15 @@ import com.example.appdummy.data.repository.LibrosRepository
 import android.content.Context
 import com.example.appdummy.data.datasource.local.AppDatabase
 import com.example.appdummy.data.datasource.local.LocalDataSource
+import okhttp3.OkHttpClient
+import com.example.appdummy.data.datasource.remote.RetrofitClient
+import com.example.appdummy.data.datasource.remote.RemoteDataSource
+
+
 
 interface AppContainer {
     val librosRepository: LibrosRepository
+    val okHttpClient: OkHttpClient
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -19,7 +25,15 @@ class DefaultAppContainer(context: Context) : AppContainer {
         LocalDataSource(database.libroDao())
     }
 
+    override val okHttpClient: OkHttpClient by lazy {
+        RetrofitClient.okHttpClient
+    }
+
+    private val remoteDataSource: RemoteDataSource by lazy {
+        RemoteDataSource(RetrofitClient.openLibraryApiService)
+    }
+
     override val librosRepository: LibrosRepository by lazy {
-        LibrosRepository(localDataSource)
+        LibrosRepository(localDataSource, remoteDataSource)
     }
 }

@@ -36,4 +36,6 @@ class LocalDataSource(private val dao: LibrosDao) {
 
     suspend fun obtenerPorId(id: String): Libro? =
         dao.obtenerPorId(id)
+
+    suspend fun guardar(libro: Libro) = dao.upsert(libro)
 }
