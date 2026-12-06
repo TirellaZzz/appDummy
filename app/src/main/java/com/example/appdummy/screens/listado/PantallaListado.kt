@@ -96,6 +96,18 @@ fun PantallaListado(
                     }
                 }
             )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = {
+                    viewModel.cargarLibrosIniciales()
+                }
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = "Cargar libros iniciales"
+                )
+            }
         }
     ) { paddingValues ->
 

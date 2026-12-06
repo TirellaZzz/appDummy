@@ -68,6 +68,9 @@ interface LibrosDao {
     @Query("UPDATE libros SET esFavorito = NOT esFavorito WHERE id = :id")
     suspend fun toggleFavorito(id: Int)
 
+    @Query("UPDATE libros SET leido = NOT leido WHERE id = :id")
+    suspend fun toggleLeido(id: Int)
+
     @Transaction
     suspend fun upsertConservandoFavorito(libros: List<Libro>) {
         val resultados = insertarIgnorando(libros)

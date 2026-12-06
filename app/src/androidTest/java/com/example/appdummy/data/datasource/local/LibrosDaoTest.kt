@@ -54,10 +54,4 @@ class LibrosDaoTest {
         assertEquals("Proyecto Hail Mary", resultado?.titulo)
         assertFalse(resultado!!.esFavorito)
     }
-
-    @Test
-    fun pruebaInstrumentacion() {
-        assertEquals(2, 1 + 1)
-    }
-
 }

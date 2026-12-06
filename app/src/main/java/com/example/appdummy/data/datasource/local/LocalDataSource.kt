@@ -24,6 +24,9 @@ class LocalDataSource(private val dao: LibrosDao) {
     suspend fun toggleFavorito(id: Int) =
         dao.toggleFavorito(id)
 
+    suspend fun toggleLeido(id: Int) =
+        dao.toggleLeido(id)
+
     suspend fun insertarIgnorando(libros: List<Libro>) =
         dao.insertarIgnorando(libros)
 

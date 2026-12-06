@@ -85,6 +85,20 @@ class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
             }
         }
 
+    fun cargarLibrosIniciales() {
+        viewModelScope.launch {
+            try {
+                val libros = repository.getLibros()
+                repository.insertarIgnorando(libros)
+                cargarAutores()
+            } catch (e: Exception) {
+                _uiState.value = LibrosUiState.Error(
+                    e.message ?: "Error al cargar los libros"
+                )
+            }
+        }
+    }
+
     private fun cargarLibros() {
         viewModelScope.launch {
             try {
@@ -118,65 +132,47 @@ class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
     }
 
     fun toggleFavorito(libro: Libro) {
-        val estado = _uiState.value
+        viewModelScope.launch {
+            try {
+                repository.toggleFavorito(libro.id)
 
-        if (estado is LibrosUiState.Exito) {
-
-            val libroActual = estado.libros.find { it.id == libro.id }
-                ?: return
-
-            val nuevoEstado = !libroActual.esFavorito
-
-            val librosActualizados = estado.libros.map { libroExistente ->
-                if (libroExistente.id == libro.id) {
-                    libroExistente.copy(esFavorito = nuevoEstado)
+                val mensaje = if (!libro.esFavorito) {
+                    "\"${libro.titulo}\" añadido a favoritos"
                 } else {
-                    libroExistente
+                    "\"${libro.titulo}\" eliminado de favoritos"
                 }
-            }
 
-            _uiState.value = LibrosUiState.Exito(librosActualizados)
-
-            val mensaje = if (nuevoEstado) {
-                "\"${libroActual.titulo}\" añadido a favoritos"
-            } else {
-                "\"${libroActual.titulo}\" eliminado de favoritos"
-            }
-
-            viewModelScope.launch {
                 _eventos.emit(LibrosEvento.MostrarSnackbar(mensaje))
+
+            } catch (e: Exception) {
+                _eventos.emit(
+                    LibrosEvento.MostrarSnackbar(
+                        "No se pudo actualizar el favorito"
+                    )
+                )
             }
         }
     }
 
     fun toggleLeido(libro: Libro) {
-        val estado = _uiState.value
+        viewModelScope.launch {
+            try {
+                repository.toggleLeido(libro.id)
 
-        if (estado is LibrosUiState.Exito) {
-
-            val libroActual = estado.libros.find { it.id == libro.id }
-                ?: return
-
-            val nuevoEstado = !libroActual.leido
-
-            val librosActualizados = estado.libros.map { libroExistente ->
-                if (libroExistente.id == libro.id) {
-                    libroExistente.copy(leido = nuevoEstado)
+                val mensaje = if (!libro.leido) {
+                    "\"${libro.titulo}\" marcado como leído"
                 } else {
-                    libroExistente
+                    "\"${libro.titulo}\" marcado como no leído"
                 }
-            }
 
-            _uiState.value = LibrosUiState.Exito(librosActualizados)
-
-            val mensaje = if (nuevoEstado) {
-                "\"${libroActual.titulo}\" marcado como leído"
-            } else {
-                "\"${libroActual.titulo}\" marcado como no leído"
-            }
-
-            viewModelScope.launch {
                 _eventos.emit(LibrosEvento.MostrarSnackbar(mensaje))
+
+            } catch (e: Exception) {
+                _eventos.emit(
+                    LibrosEvento.MostrarSnackbar(
+                        "No se pudo actualizar el estado de lectura"
+                    )
+                )
             }
         }
     }
