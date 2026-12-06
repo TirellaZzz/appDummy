@@ -15,12 +15,49 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import com.example.appdummy.AppDummyApplication
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+
 
 class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
-    private val _uiState = MutableStateFlow<LibrosUiState>(
-        LibrosUiState.Cargando
-    )
-    val uiState: StateFlow<LibrosUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<LibrosUiState> =
+        repository.observarLibros()
+            .map<List<Libro>, LibrosUiState> {
+                LibrosUiState.Exito(it)
+            }
+            .catch { error ->
+                emit(
+                    LibrosUiState.Error(
+                        error.message ?: "Error"
+                    )
+                )
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = LibrosUiState.Cargando
+            )
+
+    val librosFavoritos: StateFlow<List<Libro>> =
+        repository.observarFavoritos()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = emptyList()
+            )
+
+    val librosLeidos: StateFlow<List<Libro>> =
+        repository.observarLibros()
+            .map { libros ->
+                libros.filter { it.leido }
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = emptyList()
+            )
 
     private val _autores = MutableStateFlow<List<String>>(
         emptyList()
@@ -46,7 +83,6 @@ class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
     val busqueda: StateFlow<String> = _busqueda.asStateFlow()
 
     init {
-        cargarLibros()
         cargarAutores()
     }
 
@@ -66,7 +102,7 @@ class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
 
     val librosFiltrados: List<Libro>
         get() {
-            val estado = _uiState.value
+            val estado = uiState.value
 
             if (estado !is LibrosUiState.Exito) {
                 return emptyList()
@@ -92,22 +128,10 @@ class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
                 repository.insertarIgnorando(libros)
                 cargarAutores()
             } catch (e: Exception) {
-                _uiState.value = LibrosUiState.Error(
-                    e.message ?: "Error al cargar los libros"
-                )
-            }
-        }
-    }
-
-    private fun cargarLibros() {
-        viewModelScope.launch {
-            try {
-                repository.observarLibros().collect { libros ->
-                    _uiState.value = LibrosUiState.Exito(libros)
-                }
-            } catch (e: Exception) {
-                _uiState.value = LibrosUiState.Error(
-                    e.message ?: "Error al cargar los libros"
+                _eventos.tryEmit(
+                    LibrosEvento.MostrarSnackbar(
+                        e.message ?: "Error al cargar los libros"
+                    )
                 )
             }
         }

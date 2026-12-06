@@ -25,23 +25,42 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.appdummy.screens.listado.ItemLibro
-import com.example.appdummy.screens.listado.LibrosUiState
 import com.example.appdummy.screens.listado.LibrosViewModel
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import com.example.appdummy.screens.listado.LibrosEvento
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantallaFavoritos(
     viewModel: LibrosViewModel,
-    onNavegaADetalle: (Int) -> Unit
+    onNavegaADetalle: (String) -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val librosFavoritos = when (val estado = uiState) {
-        is LibrosUiState.Exito -> estado.libros.filter { it.esFavorito }
-        else -> emptyList()
+    val librosFavoritos by viewModel.librosFavoritos.collectAsStateWithLifecycle()
+
+
+    val snackbarHostState = remember {
+        SnackbarHostState()
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.eventos.collect { evento ->
+            when (evento) {
+                is LibrosEvento.MostrarSnackbar -> {
+                    snackbarHostState.showSnackbar(evento.mensaje)
+                }
+            }
+        }
     }
 
     Scaffold(
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState)
+        },
         topBar = {
             CenterAlignedTopAppBar(
                 title = {

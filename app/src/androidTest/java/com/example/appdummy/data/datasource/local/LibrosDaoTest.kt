@@ -39,7 +39,7 @@ class LibrosDaoTest {
     @Test
     fun insertarYRecuperarLibro() = runTest {
         val libro = Libro(
-            id = 550,
+            id = "550",
             titulo = "Proyecto Hail Mary",
             autor = "Andy Weir",
             year = 2021,
@@ -49,7 +49,7 @@ class LibrosDaoTest {
 
         dao.upsert(libro)
 
-        val resultado = dao.obtenerPorId(550)
+        val resultado = dao.obtenerPorId("550")
 
         assertEquals("Proyecto Hail Mary", resultado?.titulo)
         assertFalse(resultado!!.esFavorito)

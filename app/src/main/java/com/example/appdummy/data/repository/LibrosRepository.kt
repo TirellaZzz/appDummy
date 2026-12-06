@@ -10,7 +10,7 @@ class LibrosRepository(
 
     private val librosIniciales = listOf(
         Libro(
-            id = 1,
+            id = "1",
             titulo = "Proyecto Hail Mary",
             autor = "Andy Weir",
             year = 2021,
@@ -19,7 +19,7 @@ class LibrosRepository(
             esFavorito = true
         ),
         Libro(
-            id = 2,
+            id = "2",
             titulo = "Juego de tronos",
             autor = "George R.R. Martin",
             year = 1996,
@@ -29,7 +29,7 @@ class LibrosRepository(
             leido = true
         ),
         Libro(
-            id = 3,
+            id = "3",
             titulo = "Festín de cuervos",
             autor = "George R.R. Martin",
             year = 2005,
@@ -37,7 +37,7 @@ class LibrosRepository(
             cover = "https://covers.openlibrary.org/b/isbn/9780307951212-L.jpg"
         ),
         Libro(
-            id = 4,
+            id = "4",
             titulo = "Cementerio de animales",
             autor = "Stephen King",
             year = 1983,
@@ -46,7 +46,7 @@ class LibrosRepository(
             leido = true
         ),
         Libro(
-            id = 5,
+            id = "5",
             titulo = "El juego de Ender",
             autor = "Orson Scott Card",
             year = 1985,
@@ -56,7 +56,7 @@ class LibrosRepository(
         )
     )
 
-    suspend fun getLibros(): List<Libro> {
+    fun getLibros(): List<Libro> {
         return librosIniciales
     }
 
@@ -66,13 +66,13 @@ class LibrosRepository(
     fun observarFavoritos(): Flow<List<Libro>> =
         localDataSource.observarFavoritos()
 
-    fun observarPorId(id: Int): Flow<Libro?> =
+    fun observarPorId(id: String): Flow<Libro?> =
         localDataSource.observarPorId(id)
 
-    suspend fun toggleFavorito(id: Int) =
+    suspend fun toggleFavorito(id: String) =
         localDataSource.toggleFavorito(id)
 
-    suspend fun toggleLeido(id: Int) =
+    suspend fun toggleLeido(id: String) =
         localDataSource.toggleLeido(id)
 
     suspend fun insertarIgnorando(libros: List<Libro>) =
@@ -81,6 +81,6 @@ class LibrosRepository(
     suspend fun obtenerAutores(): List<String>? =
         localDataSource.obtenerAutores()
 
-    suspend fun obtenerPorId(id: Int): Libro? =
+    suspend fun obtenerPorId(id: String): Libro? =
         localDataSource.obtenerPorId(id)
 }

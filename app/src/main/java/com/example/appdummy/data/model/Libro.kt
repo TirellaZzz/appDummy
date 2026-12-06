@@ -6,7 +6,7 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "libros")
 data class Libro(
     @PrimaryKey
-    val id: Int = 0,
+    val id: String = "0",
     val titulo: String = "",
     val autor: String = "",
     val year: Int? = 1900,

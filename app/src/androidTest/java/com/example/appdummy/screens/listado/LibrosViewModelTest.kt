@@ -48,7 +48,7 @@ class LibrosViewModelTest {
         runBlocking {
             dao.upsert(
                 Libro(
-                    id = 1,
+                    id = "1",
                     titulo = "Proyecto Hail Mary",
                     autor = "Andy Weir",
                     year = 2021,

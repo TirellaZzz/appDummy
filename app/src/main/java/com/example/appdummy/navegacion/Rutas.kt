@@ -15,7 +15,7 @@ data object Favoritos
 data object Permisos
 
 @Serializable
-data class Detalle(val id: Int)
+data class Detalle(val id: String)
 
 @Serializable
 data object Leidos

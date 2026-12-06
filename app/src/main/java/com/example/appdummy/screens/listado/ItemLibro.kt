@@ -31,8 +31,8 @@ import com.example.appdummy.data.model.Libro
 @Composable
 fun ItemLibro(
     libro: Libro,
-    onToggleLeido: (Int) -> Unit,
-    onToggleFavorito: (Int) -> Unit,
+    onToggleLeido: (String) -> Unit,
+    onToggleFavorito: (String) -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {

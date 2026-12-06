@@ -24,10 +24,10 @@ interface LibrosDao {
     fun observarPorTitulo(busqueda: String): Flow<List<Libro>>
 
     @Query("SELECT * FROM libros WHERE id = :id")
-    fun observarPorId(id: Int): Flow<Libro?>
+    fun observarPorId(id: String): Flow<Libro?>
 
     @Query("SELECT * FROM libros WHERE id = :id")
-    suspend fun obtenerPorId(id: Int): Libro?
+    suspend fun obtenerPorId(id: String): Libro?
 
     @Query("SELECT DISTINCT autor FROM libros ORDER BY autor ASC")
     suspend fun obtenerAutores(): List<String>?
@@ -57,7 +57,7 @@ interface LibrosDao {
         WHERE id = :id
     """)
     suspend fun actualizarDesdeRed(
-        id: Int,
+        id: String,
         titulo: String,
         autor: String,
         year: Int?,
@@ -66,10 +66,10 @@ interface LibrosDao {
     )
 
     @Query("UPDATE libros SET esFavorito = NOT esFavorito WHERE id = :id")
-    suspend fun toggleFavorito(id: Int)
+    suspend fun toggleFavorito(id: String)
 
     @Query("UPDATE libros SET leido = NOT leido WHERE id = :id")
-    suspend fun toggleLeido(id: Int)
+    suspend fun toggleLeido(id: String)
 
     @Transaction
     suspend fun upsertConservandoFavorito(libros: List<Libro>) {

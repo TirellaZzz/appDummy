@@ -20,7 +20,7 @@ class DetalleViewModel(
     savedStateHandle: SavedStateHandle,
     private val repository: LibrosRepository
 ) : ViewModel() {
-    private val libroId: Int = savedStateHandle.toRoute<Detalle>().id
+    private val libroId: String = savedStateHandle.toRoute<Detalle>().id
 
     private val _uiState = MutableStateFlow<DetalleUiState>(
         DetalleUiState.Cargando

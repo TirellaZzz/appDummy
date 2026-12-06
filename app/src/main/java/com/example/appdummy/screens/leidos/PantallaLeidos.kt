@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import com.example.appdummy.screens.listado.LibrosViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
-import com.example.appdummy.screens.listado.LibrosUiState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Text
@@ -20,23 +19,42 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.appdummy.screens.listado.ItemLibro
-
-
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import com.example.appdummy.screens.listado.LibrosEvento
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.Alignment
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantallaLeidos(
     viewModel: LibrosViewModel,
-    onNavegaADetalle: (Int) -> Unit
+    onNavegaADetalle: (String) -> Unit
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val librosLeidos by viewModel.librosLeidos.collectAsStateWithLifecycle()
 
-    val librosLeidos = when (val estado = uiState) {
-        is LibrosUiState.Exito -> estado.libros.filter { it.leido }
-        else -> emptyList()
+
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(viewModel) {
+        viewModel.eventos.collect { evento ->
+            when (evento) {
+                is LibrosEvento.MostrarSnackbar -> {
+                    snackbarHostState.showSnackbar(evento.mensaje)
+                }
+            }
+        }
     }
-
     Scaffold(
+        snackbarHost = {
+            SnackbarHost(hostState = snackbarHostState)
+        },
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
@@ -51,8 +69,35 @@ fun PantallaLeidos(
                 .padding(paddingValues)
                 .padding(16.dp)
         ) {
-            Text("Tienes ${librosLeidos.size} libros leídos")
+            if (librosLeidos.isEmpty()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.BookmarkBorder,
+                        contentDescription = null,
+                        modifier = Modifier.size(64.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
 
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text(
+                        text = "Todavía no tienes libros leídos",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+
+                    Text(
+                        text = "Marca libros como leídos para verlos aquí.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            } else
+            Text("Tienes ${librosLeidos.size} libros leídos")
             LazyVerticalGrid(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(horizontal = 8.dp),

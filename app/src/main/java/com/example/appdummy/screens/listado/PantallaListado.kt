@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun PantallaListado(
     viewModel: LibrosViewModel,
-    onNavegaADetalle: (Int) -> Unit,
+    onNavegaADetalle: (String) -> Unit,
     onNavegaAPermisos: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
