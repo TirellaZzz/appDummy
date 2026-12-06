@@ -30,6 +30,7 @@ fun PantallaListado(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val busqueda by viewModel.busqueda.collectAsStateWithLifecycle()
+    val librosBuscados by viewModel.librosBuscados.collectAsStateWithLifecycle()
     val hayConexion by viewModel.hayConexion.collectAsStateWithLifecycle()
     val estaSincronizando by viewModel.sincronizando.collectAsStateWithLifecycle()
     val autores by viewModel.autores.collectAsStateWithLifecycle()
@@ -37,20 +38,9 @@ fun PantallaListado(
 
     val autoresDisponibles = listOf("Todos") + autores
 
-    val libros = (uiState as? LibrosUiState.Exito)?.libros
-        ?: emptyList()
-
-    val librosFiltrados = libros.filter { libro ->
-
-        val coincideBusqueda =
-            libro.titulo.contains(busqueda, ignoreCase = true) ||
-                    libro.autor.contains(busqueda, ignoreCase = true)
-
-        val coincideAutor =
-            autorSeleccionado == "Todos" ||
-                    libro.autor == autorSeleccionado
-
-        coincideBusqueda && coincideAutor
+    val librosFiltrados = librosBuscados.filter { libro ->
+        autorSeleccionado == "Todos" ||
+                libro.autor == autorSeleccionado
     }
 
     val snackbarHostState = remember { SnackbarHostState() }

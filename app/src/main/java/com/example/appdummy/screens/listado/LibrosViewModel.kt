@@ -21,7 +21,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import com.example.appdummy.data.repository.ResultadoSincronizacion
 import com.example.appdummy.utils.ObservadorConectividad
-
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.combine
 
 class LibrosViewModel(
     private val repository: LibrosRepository,
@@ -99,6 +103,19 @@ class LibrosViewModel(
     )
     val busqueda: StateFlow<String> = _busqueda.asStateFlow()
 
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    val librosBuscados: StateFlow<List<Libro>> =
+        _busqueda
+            .debounce(300)
+            .flatMapLatest { texto ->
+                repository.observarPorTitulo(texto)
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = emptyList()
+            )
+
     init {
         cargarLibrosIniciales()
     }
@@ -117,27 +134,6 @@ class LibrosViewModel(
             }
         }
     }
-
-    val librosFiltrados: List<Libro>
-        get() {
-            val estado = uiState.value
-
-            if (estado !is LibrosUiState.Exito) {
-                return emptyList()
-            }
-
-            return estado.libros.filter { libro ->
-                val coincideBusqueda =
-                    libro.titulo.contains(_busqueda.value, ignoreCase = true) ||
-                            libro.autor.contains(_busqueda.value, ignoreCase = true)
-
-                val coincideAutor =
-                    _autorSeleccionado.value == "Todos" ||
-                            libro.autor == _autorSeleccionado.value
-
-                coincideBusqueda && coincideAutor
-            }
-        }
 
     fun cargarLibrosIniciales() {
         viewModelScope.launch {
