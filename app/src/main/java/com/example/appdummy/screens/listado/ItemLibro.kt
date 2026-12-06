@@ -1,6 +1,5 @@
 package com.example.appdummy.screens.listado
 
-import android.util.Patterns
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,14 +18,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import coil3.request.crossfade
-import com.example.appdummy.R
 import com.example.appdummy.data.model.Libro
+import com.example.appdummy.screens.componentes.CaratulaLibro
 
 @Composable
 fun ItemLibro(
@@ -36,8 +30,6 @@ fun ItemLibro(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth()) {
@@ -50,25 +42,11 @@ fun ItemLibro(
                 libro.titulo,
                 style = MaterialTheme.typography.titleSmall
             )
-
-            if (Patterns.WEB_URL.matcher(libro.cover).matches()) {
-                AsyncImage(
-                    model = ImageRequest.Builder(context)
-                        .data(libro.cover)
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = "Portada de ${libro.titulo}",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.width(200.dp)
-                )
-            } else {
-                AsyncImage(
-                    model = R.drawable.nocover,
-                    contentDescription = "Portada de ${libro.titulo}",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.width(200.dp)
-                )
-            }
+            CaratulaLibro(
+                coverUrl = libro.cover,
+                titulo = libro.titulo,
+                modifier = Modifier.width(200.dp)
+            )
 
             Text(
                 text = "${libro.autor} • ${libro.year}",

@@ -19,6 +19,7 @@ import com.example.appdummy.screens.listado.LibrosViewModel
 import com.example.appdummy.screens.listado.PantallaListado
 import com.example.appdummy.screens.permisos.PantallaGestionPermisos
 import com.example.appdummy.screens.detalle.PantallaDetalle
+import com.example.appdummy.screens.nuevo.PantallaNuevoLibro
 
 @Composable
 fun AppNavigation() {
@@ -83,6 +84,9 @@ fun AppNavigation() {
                     },
                     onNavegaAPermisos = {
                         navController.navigate(Permisos)
+                    },
+                    onNavegaANuevoLibro = {
+                        navController.navigate(NuevoLibro)
                     }
                 )
             }
@@ -115,7 +119,20 @@ fun AppNavigation() {
 
             composable<Permisos> {
                 PantallaGestionPermisos(
-                    onVolver = { navController.navigateUp() }
+                    onVolver = {
+                        navController.navigateUp()
+                    }
+                )
+            }
+
+            composable<NuevoLibro> {
+                PantallaNuevoLibro(
+                    onGuardado = {
+                        navController.navigateUp()
+                    },
+                    onCancelar = {
+                        navController.navigateUp()
+                    }
                 )
             }
         }

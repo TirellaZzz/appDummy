@@ -19,3 +19,6 @@ data class Detalle(val id: String)
 
 @Serializable
 data object Leidos
+
+@Serializable
+data object NuevoLibro

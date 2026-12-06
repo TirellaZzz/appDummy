@@ -31,7 +31,8 @@ import kotlinx.coroutines.launch
 fun PantallaListado(
     viewModel: LibrosViewModel,
     onNavegaADetalle: (String) -> Unit,
-    onNavegaAPermisos: () -> Unit
+    onNavegaAPermisos: () -> Unit,
+    onNavegaANuevoLibro: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val busqueda by viewModel.busqueda.collectAsStateWithLifecycle()
@@ -99,13 +100,11 @@ fun PantallaListado(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = {
-                    viewModel.cargarLibrosIniciales()
-                }
+                onClick = onNavegaANuevoLibro
             ) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Cargar libros iniciales"
+                    contentDescription = "Añadir libro"
                 )
             }
         }

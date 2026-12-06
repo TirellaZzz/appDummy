@@ -28,12 +28,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil3.compose.AsyncImage
 import androidx.compose.material3.ExperimentalMaterial3Api
+import com.example.appdummy.screens.componentes.CaratulaLibro
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,10 +91,9 @@ fun PantallaDetalle(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
 
-                        AsyncImage(
-                            model = libro.cover,
-                            contentDescription = "Portada de ${libro.titulo}",
-                            contentScale = ContentScale.Fit,
+                        CaratulaLibro(
+                            coverUrl = libro.cover,
+                            titulo = libro.titulo,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(260.dp)
