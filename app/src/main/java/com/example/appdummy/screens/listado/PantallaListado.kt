@@ -36,6 +36,7 @@ fun PantallaListado(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val busqueda by viewModel.busqueda.collectAsStateWithLifecycle()
+    val hayConexion by viewModel.hayConexion.collectAsStateWithLifecycle()
     val autores by viewModel.autores.collectAsStateWithLifecycle()
     val autorSeleccionado by viewModel.autorSeleccionado.collectAsStateWithLifecycle()
     val autoresDisponibles = listOf("Todos") + autores
@@ -157,6 +158,33 @@ fun PantallaListado(
                         .fillMaxSize()
                         .padding(paddingValues)
                 ) {
+                    AnimatedVisibility(visible = !hayConexion) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.padding(
+                                    horizontal = 16.dp,
+                                    vertical = 8.dp
+                                )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.CloudOff,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onErrorContainer
+                                )
+
+                                Text(
+                                    text = "Sin conexión. Se muestran los datos guardados.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                            }
+                        }
+                    }
 
                     OutlinedTextField(
                         value = busqueda,

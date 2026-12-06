@@ -22,6 +22,7 @@ import com.example.appdummy.data.datasource.local.LocalDataSource
 import com.example.appdummy.data.datasource.remote.RemoteDataSource
 import com.example.appdummy.data.datasource.remote.OpenLibraryApiService
 import com.example.appdummy.data.datasource.remote.dto.BusquedaResponseDto
+import com.example.appdummy.utils.ObservadorConectividad
 
 @RunWith(AndroidJUnit4::class)
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -86,7 +87,14 @@ class LibrosViewModelTest {
             )
         }
 
-        viewModel = LibrosViewModel(repository)
+        val context = ApplicationProvider.getApplicationContext<Context>()
+
+        val observadorConectividad = ObservadorConectividad(context)
+
+        viewModel = LibrosViewModel(
+            repository = repository,
+            observadorConectividad = observadorConectividad
+        )
     }
 
     @After

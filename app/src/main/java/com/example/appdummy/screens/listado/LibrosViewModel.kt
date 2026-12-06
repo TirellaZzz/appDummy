@@ -20,9 +20,13 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import com.example.appdummy.data.repository.ResultadoSincronizacion
+import com.example.appdummy.utils.ObservadorConectividad
 
 
-class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
+class LibrosViewModel(
+    private val repository: LibrosRepository,
+    private val observadorConectividad: ObservadorConectividad
+) : ViewModel() {
     val uiState: StateFlow<LibrosUiState> =
         repository.observarLibros()
             .map<List<Libro>, LibrosUiState> {
@@ -64,6 +68,14 @@ class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
 
     val sincronizando: StateFlow<Boolean> = _sincronizando.asStateFlow()
 
+    val hayConexion: StateFlow<Boolean> =
+        observadorConectividad.hayConexion
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = true
+            )
+
     private val _autores = MutableStateFlow<List<String>>(
         emptyList()
     )
@@ -99,7 +111,8 @@ class LibrosViewModel (private val repository: LibrosRepository) : ViewModel(){
                 ) as AppDummyApplication
 
                 LibrosViewModel(
-                    repository = application.container.librosRepository
+                    repository = application.container.librosRepository,
+                    observadorConectividad = application.container.observadorConectividad
                 )
             }
         }

@@ -7,12 +7,12 @@ import com.example.appdummy.data.datasource.local.LocalDataSource
 import okhttp3.OkHttpClient
 import com.example.appdummy.data.datasource.remote.RetrofitClient
 import com.example.appdummy.data.datasource.remote.RemoteDataSource
-
-
+import com.example.appdummy.utils.ObservadorConectividad
 
 interface AppContainer {
     val librosRepository: LibrosRepository
     val okHttpClient: OkHttpClient
+    val observadorConectividad: ObservadorConectividad
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -35,5 +35,9 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val librosRepository: LibrosRepository by lazy {
         LibrosRepository(localDataSource, remoteDataSource)
+    }
+
+    override val observadorConectividad: ObservadorConectividad by lazy {
+        ObservadorConectividad(context.applicationContext)
     }
 }
