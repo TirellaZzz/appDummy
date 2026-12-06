@@ -19,6 +19,9 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.example.appdummy.data.datasource.local.LocalDataSource
+import com.example.appdummy.data.datasource.remote.RemoteDataSource
+import com.example.appdummy.data.datasource.remote.OpenLibraryApiService
+import com.example.appdummy.data.datasource.remote.dto.BusquedaResponseDto
 
 @RunWith(AndroidJUnit4::class)
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -29,6 +32,28 @@ class LibrosViewModelTest {
 
     private lateinit var database: AppDatabase
     private lateinit var repository: LibrosRepository
+
+    val fakeApiService = object : OpenLibraryApiService {
+
+        override suspend fun buscarPorTitulo(
+            titulo: String,
+            campos: String,
+            limite: Int,
+            pagina: Int
+        ): BusquedaResponseDto {
+            return BusquedaResponseDto(docs = emptyList())
+        }
+
+        override suspend fun buscar(
+            consulta: String,
+            campos: String,
+            limite: Int,
+            pagina: Int
+        ): BusquedaResponseDto {
+            return BusquedaResponseDto(docs = emptyList())
+        }
+    }
+
     private lateinit var viewModel: LibrosViewModel
 
     @Before
@@ -42,8 +67,9 @@ class LibrosViewModelTest {
 
         val dao = database.libroDao()
         val localDataSource = LocalDataSource(dao)
+        val remoteDataSource = RemoteDataSource(fakeApiService)
 
-        repository = LibrosRepository(localDataSource)
+        repository = LibrosRepository(localDataSource, remoteDataSource)
 
         runBlocking {
             dao.upsert(
