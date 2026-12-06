@@ -1,3 +1,4 @@
+
 package com.example.appdummy.screens.listado
 
 import androidx.compose.animation.AnimatedVisibility
@@ -15,16 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,8 +31,10 @@ fun PantallaListado(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val busqueda by viewModel.busqueda.collectAsStateWithLifecycle()
     val hayConexion by viewModel.hayConexion.collectAsStateWithLifecycle()
+    val estaSincronizando by viewModel.sincronizando.collectAsStateWithLifecycle()
     val autores by viewModel.autores.collectAsStateWithLifecycle()
     val autorSeleccionado by viewModel.autorSeleccionado.collectAsStateWithLifecycle()
+
     val autoresDisponibles = listOf("Todos") + autores
 
     val libros = (uiState as? LibrosUiState.Exito)?.libros
@@ -153,139 +149,152 @@ fun PantallaListado(
             }
 
             is LibrosUiState.Exito -> {
-                Column(
+                PullToRefreshBox(
+                    isRefreshing = estaSincronizando,
+                    onRefresh = {
+                        viewModel.sincronizar(forzar = true)
+                    },
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(paddingValues)
                 ) {
-                    AnimatedVisibility(visible = !hayConexion) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.errorContainer,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.padding(
-                                    horizontal = 16.dp,
-                                    vertical = 8.dp
-                                )
+                    Column(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        // Aviso cuando no hay conexión
+                        AnimatedVisibility(visible = !hayConexion) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.errorContainer,
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.CloudOff,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onErrorContainer
-                                )
-
-                                Text(
-                                    text = "Sin conexión. Se muestran los datos guardados.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onErrorContainer
-                                )
-                            }
-                        }
-                    }
-
-                    OutlinedTextField(
-                        value = busqueda,
-                        onValueChange = {
-                            viewModel.actualizarBusqueda(it)
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        placeholder = {
-                            Text("Buscar libros...")
-                        },
-                        leadingIcon = {
-                            Icon(
-                                Icons.Default.Search,
-                                contentDescription = null
-                            )
-                        },
-                        trailingIcon = {
-                            AnimatedVisibility(
-                                visible = busqueda.isNotEmpty()
-                            ) {
-                                IconButton(
-                                    onClick = {
-                                        viewModel.actualizarBusqueda("")
-                                    }
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.padding(
+                                        horizontal = 16.dp,
+                                        vertical = 8.dp
+                                    )
                                 ) {
                                     Icon(
-                                        Icons.Default.Clear,
-                                        contentDescription = "Borrar búsqueda"
+                                        imageVector = Icons.Default.CloudOff,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onErrorContainer
+                                    )
+
+                                    Text(
+                                        text = "Sin conexión. Se muestran los datos guardados.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onErrorContainer
                                     )
                                 }
                             }
-                        },
-                        singleLine = true
-                    )
-
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    ) {
-                        items(autoresDisponibles) { autor ->
-                            FilterChip(
-                                selected = autor == autorSeleccionado,
-                                onClick = {
-                                    viewModel.seleccionarAutor(autor)
-                                },
-                                label = {
-                                    Text(autor)
-                                }
-                            )
                         }
-                    }
 
-                    if (librosFiltrados.isEmpty()) {
-                        Box(
+                        OutlinedTextField(
+                            value = busqueda,
+                            onValueChange = {
+                                viewModel.actualizarBusqueda(it)
+                            },
                             modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            placeholder = {
+                                Text("Buscar libros...")
+                            },
+                            leadingIcon = {
                                 Icon(
-                                    Icons.Default.SearchOff,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(64.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    Icons.Default.Search,
+                                    contentDescription = null
                                 )
+                            },
+                            trailingIcon = {
+                                AnimatedVisibility(
+                                    visible = busqueda.isNotEmpty()
+                                ) {
+                                    IconButton(
+                                        onClick = {
+                                            viewModel.actualizarBusqueda("")
+                                        }
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Clear,
+                                            contentDescription = "Borrar búsqueda"
+                                        )
+                                    }
+                                }
+                            },
+                            singleLine = true
+                        )
 
-                                Spacer(Modifier.height(16.dp))
-
-                                Text(
-                                    "Sin resultados para \"$busqueda\"",
-                                    style = MaterialTheme.typography.bodyLarge
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        ) {
+                            items(autoresDisponibles) { autor ->
+                                FilterChip(
+                                    selected = autor == autorSeleccionado,
+                                    onClick = {
+                                        viewModel.seleccionarAutor(autor)
+                                    },
+                                    label = {
+                                        Text(autor)
+                                    }
                                 )
                             }
                         }
-                    } else {
-                        LazyVerticalGrid(
-                            modifier = Modifier.weight(1f),
-                            contentPadding = PaddingValues(horizontal = 8.dp),
-                            columns = GridCells.Fixed(2),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            items(
-                                librosFiltrados,
-                                key = { it.id }
-                            ) { libro ->
 
-                                ItemLibro(
-                                    libro = libro,
-                                    onToggleLeido = { _ -> viewModel.toggleLeido(libro) },
-                                    onToggleFavorito = { _ -> viewModel.toggleFavorito(libro) },
-                                    onClick = {
-                                        onNavegaADetalle(libro.id)
-                                    }
-                                )
+                        if (librosFiltrados.isEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Icon(
+                                        Icons.Default.SearchOff,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(64.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+
+                                    Spacer(Modifier.height(16.dp))
+
+                                    Text(
+                                        "Sin resultados para \"$busqueda\"",
+                                        style = MaterialTheme.typography.bodyLarge
+                                    )
+                                }
+                            }
+                        } else {
+                            LazyVerticalGrid(
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 8.dp),
+                                columns = GridCells.Fixed(2),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                items(
+                                    librosFiltrados,
+                                    key = { it.id }
+                                ) { libro ->
+
+                                    ItemLibro(
+                                        libro = libro,
+                                        onToggleLeido = { _ ->
+                                            viewModel.toggleLeido(libro)
+                                        },
+                                        onToggleFavorito = { _ ->
+                                            viewModel.toggleFavorito(libro)
+                                        },
+                                        onClick = {
+                                            onNavegaADetalle(libro.id)
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
