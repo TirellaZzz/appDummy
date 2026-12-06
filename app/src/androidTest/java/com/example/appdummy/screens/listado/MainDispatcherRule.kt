@@ -1,4 +1,4 @@
-package com.example.appdummy
+package com.example.appdummy.screens.listado
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
